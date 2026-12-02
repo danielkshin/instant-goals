@@ -1,5 +1,5 @@
 import type { LinkData, MatchData } from '../types/index.ts';
-import { filterLinks, sortLinks } from '../utils/links.ts';
+import { filterLinks, isHighlight, sortLinks } from '../utils/links.ts';
 import { removeAccents, teamSearchQuery } from '../utils/string.ts';
 
 export const mergeLinks = (previous: LinkData[], incoming: LinkData[]) =>
@@ -54,4 +54,34 @@ export async function loadMatchLinks(match: MatchData, fetcher = fetch) {
         }
     }
     return { links, failures, requestCount: requests.length };
+}
+
+export async function searchLinks(query: string, fetcher = fetch): Promise<LinkData[]> {
+    const words = removeAccents(query.toLowerCase()).split(/\s+/).filter(Boolean);
+    const params = new URLSearchParams({ query });
+
+    const fetchLinks = async (url: string, filterWords: boolean): Promise<LinkData[]> => {
+        const response = await fetcher(url, { signal: AbortSignal.timeout(10_000) });
+        if (!response.ok) throw new Error(`Reddit request failed (${response.status})`);
+        const json = await response.json();
+        if (!Array.isArray(json?.data?.children)) throw new Error('Invalid Reddit listing');
+        return json.data.children
+            .map((child: { data?: LinkData }) => child?.data)
+            .filter((post: LinkData | undefined): post is LinkData => !!post && typeof post.title === 'string'
+                && typeof post.url === 'string' && typeof post.permalink === 'string' && isHighlight(post)
+                && (!filterWords || words.every(word => removeAccents(post.title.toLowerCase()).includes(word))))
+            .map(({ title, url, permalink, created }: LinkData) => ({ title, url, permalink, created }));
+    };
+
+    const results = await Promise.allSettled([
+        fetchLinks(`/.netlify/functions/reddit?${params}`, false),
+        fetchLinks('/.netlify/functions/redditNew', true),
+    ]);
+    let links: LinkData[] = [];
+    for (const result of results) {
+        if (result.status === 'fulfilled') links = mergeLinks(links, result.value);
+        else console.error(result.reason);
+    }
+    if (results.every(result => result.status === 'rejected')) throw new Error('All Reddit requests failed');
+    return links;
 }

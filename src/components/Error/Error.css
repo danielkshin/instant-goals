@@ -1,0 +1,65 @@
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  width: 50vw;
+  margin: 20px;
+  gap: 15px;
+}
+
+.errorMessage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.errorMessage h2,
+.errorMessage p {
+  margin: 0;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 10px;
+  background-color: var(--match);
+  transition-duration: 0.5s;
+}
+
+.search input,
+.search button {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+.search input {
+  flex-grow: 1;
+  min-width: 0;
+  padding: 10px 15px;
+  outline: none;
+}
+
+.search button {
+  display: flex;
+  padding: 10px 15px;
+  border-radius: 10px;
+  transition-duration: 0.5s;
+}
+
+.search button:hover:not(:disabled) {
+  background-color: var(--hover);
+  cursor: pointer;
+}
+
+.errorContainer .links {
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .errorContainer {
+    width: 90vw;
+  }
+}
