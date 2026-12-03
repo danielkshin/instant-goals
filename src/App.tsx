@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { flushSync } from 'react-dom';
 import useLocalStorage from 'use-local-storage';
 import 'App.css';
 import { Header, ThemeButton, Matches, Error, Footer } from 'components';
@@ -12,7 +13,15 @@ const App = () => {
   }, []);
 
   const changeTheme = () => {
-    setDark(!dark);
+    if (!('startViewTransition' in document)) {
+      setDark(!dark);
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add('themeChange');
+    document
+      .startViewTransition(() => flushSync(() => setDark(!dark)))
+      .finished.finally(() => root.classList.remove('themeChange'));
   };
 
   return (

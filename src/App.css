@@ -29,3 +29,13 @@
 [data-theme='dark'] .logoLight {
   display: none;
 }
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.5s;
+}
+
+.themeChange * {
+  transition: none !important;
+}
