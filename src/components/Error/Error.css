@@ -63,3 +63,7 @@
     width: 90vw;
   }
 }
+
+[data-theme='dark'] .search button img {
+  filter: invert(1);
+}

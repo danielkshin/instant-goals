@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Links } from 'components';
-import { TbReload } from 'react-icons/tb';
+import reloadIcon from 'assets/reloadIcon.png';
 import { useLinks } from 'hooks/useLinks';
 import { MatchData } from 'types';
 import './Match.css';
@@ -52,7 +52,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
       <div className={!show ? 'links' : 'links active'}>
         <button type="button" onClick={loadLinks} className="reload" disabled={loadingLinks}>
           {loadingLinks ? 'Loading links...' : 'Reload Links'}
-          {!loadingLinks && <TbReload size={20} />}
+          {!loadingLinks && <img src={reloadIcon} alt="" width={20} height={20} />}
         </button>
         {(links.length > 0 || !loadingLinks) && (
           <Links links={links} />

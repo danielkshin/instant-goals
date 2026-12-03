@@ -1,6 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Links } from 'components';
-import { TbSearch } from 'react-icons/tb';
+import searchIcon from 'assets/searchIcon.png';
 import { searchLinks } from 'services/linkService';
 import { LinkData } from 'types';
 import './Error.css';
@@ -40,7 +40,7 @@ const Error = () => {
           placeholder="Search for highlights"
         />
         <button type="submit" disabled={loading}>
-          <TbSearch size={20} />
+          <img src={searchIcon} alt="Search" width={20} height={20} />
         </button>
       </form>
       {loading ? (

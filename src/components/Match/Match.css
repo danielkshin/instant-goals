@@ -108,7 +108,8 @@
 }
 
 [data-theme='dark'] {
-  .link img {
+  .link img,
+  .reload img {
     filter: invert(1);
   }
 }

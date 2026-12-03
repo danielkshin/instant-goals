@@ -1,5 +1,5 @@
 import { LinkData } from 'types';
-import { FaComment } from 'react-icons/fa';
+import commentIcon from 'assets/commentIcon.png';
 import './Links.css';
 
 interface LinksProps {
@@ -26,7 +26,7 @@ const Links = (props: LinksProps) => {
           className="comments"
           key={link.permalink}
         >
-          <FaComment size={16} />
+          <img src={commentIcon} alt="Comments" width={20} height={20} />
         </a>
       </div>
     ));
