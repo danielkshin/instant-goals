@@ -46,7 +46,10 @@ export function createMatchesHandler({ fetchMatches, openStore, now = Date.now, 
     let data;
     try {
       const response = await fetchMatches(query);
-      if (!response.ok) throw new Error(`Matches upstream returned ${response.status}`);
+      if (!response.ok) {
+        const rejected = response.headers?.get?.('x-mas-rejected');
+        throw new Error(`Matches upstream returned ${response.status}${rejected ? ` (x-mas-rejected: ${rejected})` : ''}`);
+      }
       data = await response.json();
       if (!isMatchesResponse(data)) throw new Error('Invalid matches response');
     } catch (error) {
