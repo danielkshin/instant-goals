@@ -18,8 +18,8 @@ const Footer = () => {
         </a>
         <br />
         using&nbsp;
-        <a href="https://www.fotmob.com/" target="_blank" rel="noreferrer">
-          fotmob
+        <a href="https://www.espn.com/" target="_blank" rel="noreferrer">
+          espn
         </a>
         &nbsp;&&nbsp;
         <a

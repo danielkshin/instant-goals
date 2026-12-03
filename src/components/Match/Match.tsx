@@ -33,10 +33,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
         onClick={() => showLinks()}
         className={!show ? 'match' : 'match active'}
       >
-        <img
-          src={`https://images.fotmob.com/image_resources/logo/teamlogo/${home.id}.png`}
-          alt={`${home.name} Logo`}
-        />
+        {home.logo && <img src={home.logo} alt={`${home.name} Logo`} />}
         <span className="home">{home.name}</span>
         {match.status.started ? (
           <span className="score">
@@ -48,10 +45,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
           <span>v</span>
         )}
         <span className="away">{away.name}</span>
-        <img
-          src={`https://images.fotmob.com/image_resources/logo/teamlogo/${away.id}.png`}
-          alt={`${away.name} Logo`}
-        />
+        {away.logo && <img src={away.logo} alt={`${away.name} Logo`} />}
       </div>
       <div className={!show ? 'links' : 'links active'}>
         <button type="button" onClick={loadLinks} className="reload" disabled={loadingLinks}>

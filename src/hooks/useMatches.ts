@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LeagueData } from "types";
 import { LEAGUE_IDS } from "constants/leagues";
 import { formatDate } from "utils/date";
-import { fetchMatches, fetchMatchesFallback } from "services/fotmobService";
+import { fetchMatches, fetchMatchesFallback } from "services/matchesService";
 
 export const useMatches = (displayError: () => void) => {
     const [leagues, setLeagues] = useState<LeagueData[]>([]);

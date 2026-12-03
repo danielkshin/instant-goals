@@ -3,6 +3,7 @@ export interface TeamData {
     name: string;
     shortName?: string;
     longName?: string;
+    logo?: string;
     score?: number;
 }
 
