@@ -8,7 +8,10 @@ export const filterLinks = (data: LinkData, match: MatchData): boolean => {
     );
 };
 
-export const isHighlight = (data: LinkData): boolean => {
+const HIGHLIGHT_FLAIRS = ['Goal Clip', 'Great Goal', 'Match Clip'];
+
+export const isHighlight = (data: LinkData & { link_flair_text?: string | null }): boolean => {
+    const flair = data.link_flair_text ?? '';
     return (
         // exclude U19, U21, and women's teams
         !(
@@ -16,11 +19,7 @@ export const isHighlight = (data: LinkData): boolean => {
             data.title.includes('U21') ||
             data.title.includes(' W ')
         ) &&
-        // check for video links
-        (data.url.includes('/v/') ||
-            data.url.includes('/c/') ||
-            data.url.includes('v.redd.it') ||
-            data.url.includes('stream')) &&
+        HIGHLIGHT_FLAIRS.some((clipFlair) => flair.includes(clipFlair)) &&
         // no crossposts
         !Object.prototype.hasOwnProperty.call(data, 'crosspost_parent')
     );

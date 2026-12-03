@@ -10,6 +10,7 @@ const match = {
 };
 const post = (id, created = 1793444400) => ({
   title: `Home goal ${id}`, url: `https://example.com/v/${id}`, permalink: `/r/soccer/${id}`, created,
+  link_flair_text: ':n_goal: Goal Clip',
 });
 const listing = (...posts) => new Response(JSON.stringify({ data: { children: posts.map(data => ({ data })) } }));
 
@@ -88,4 +89,13 @@ test('all source requests are in flight at the same time', async () => {
   assert.equal(maxInFlight, 3);
   assert.equal(result.requestCount, 3);
   assert.equal(result.failures, 0);
+});
+
+test('only goal, great goal and match clip flairs are kept', async () => {
+  const flairs = [':n_goal: Goal Clip', ':n_great_goal: Great Goal', ':n_media: Match Clip',
+    ':n_media: Media', ':n_paper: News', ':n_ball: Match Thread', null, undefined];
+  const posts = flairs.map((link_flair_text, index) => ({ ...post(index), link_flair_text }));
+  const result = await loadMatchLinks(match, async () => listing(...posts));
+  assert.deepEqual([...new Set(result.links.map(link => link.title))],
+    ['Home goal 0', 'Home goal 1', 'Home goal 2']);
 });

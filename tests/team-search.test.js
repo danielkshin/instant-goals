@@ -27,6 +27,7 @@ test('short names match recent posts and appear in each team search', async () =
       return Response.json({ data: { children: [{ data: {
         title: 'Ipswich [1] - 0 Hull', url: 'https://example.com/v/goal',
         permalink: '/r/soccer/goal', created: Date.parse('2026-10-31T10:15:00Z') / 1000,
+        link_flair_text: ':n_goal: Goal Clip',
       } }] } });
     }
     queries.push(url.searchParams.get('query'));
