@@ -24,3 +24,8 @@
   --match: #1f1f1f;
   --links: #2e2e2e;
 }
+
+[data-theme='light'] .logoDark,
+[data-theme='dark'] .logoLight {
+  display: none;
+}

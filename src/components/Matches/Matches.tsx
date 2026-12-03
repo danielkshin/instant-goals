@@ -4,11 +4,10 @@ import { useMatches } from 'hooks/useMatches';
 import './Matches.css';
 
 interface MatchesProps {
-  dark: boolean;
   displayError: () => void;
 }
 
-const Matches = ({ dark, displayError }: MatchesProps) => {
+const Matches = ({ displayError }: MatchesProps) => {
   const { leagues, loadedLinks } = useMatches(displayError);
   const [toast, setToast] = useState<{ message: string } | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
@@ -32,14 +31,19 @@ const Matches = ({ dark, displayError }: MatchesProps) => {
           <div className="leagueContainer" key={league.primaryId + league.name}>
             <div className="league">
               <img
-                src={`https://images.fotmob.com/image_resources/logo/leaguelogo/${dark ? 'dark/' : ''
-                  }${league.primaryId}.png`}
+                className="logoLight"
+                src={`https://images.fotmob.com/image_resources/logo/leaguelogo/${league.primaryId}.png`}
+                alt={`${league.name} Logo`}
+              />
+              <img
+                className="logoDark"
+                src={`https://images.fotmob.com/image_resources/logo/leaguelogo/dark/${league.primaryId}.png`}
                 alt={`${league.name} Logo`}
               />
               <h2>{league.name}</h2>
             </div>
             {league.matches.map((match) => (
-              <Match match={match} dark={dark} onLinksError={showLinksError} key={match.id} />
+              <Match match={match} onLinksError={showLinksError} key={match.id} />
             ))}
           </div>
         ))

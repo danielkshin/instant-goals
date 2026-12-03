@@ -19,7 +19,7 @@ const App = () => {
     <div className="App" data-theme={dark ? 'dark' : 'light'}>
       <Header />
       <ThemeButton dark={dark} changeTheme={changeTheme} />
-      {error ? <Error /> : <Matches dark={dark} displayError={displayError} />}
+      {error ? <Error /> : <Matches displayError={displayError} />}
       <Footer />
     </div>
   );
