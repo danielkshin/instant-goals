@@ -5,6 +5,8 @@ import { useLinks } from 'hooks/useLinks';
 import { MatchData } from 'types';
 import './Match.css';
 
+const DEFAULT_TEAM_LOGO = 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
+
 interface MatchProps {
   match: MatchData;
   onLinksError: (message: string) => void;
@@ -33,7 +35,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
         onClick={() => showLinks()}
         className={!show ? 'match' : 'match active'}
       >
-        {home.logo && <img src={home.logo} alt={`${home.name} Logo`} />}
+        <img src={home.logo || DEFAULT_TEAM_LOGO} alt={`${home.name} Logo`} />
         <span className="home">{home.name}</span>
         {match.status.started ? (
           <span className="score">
@@ -45,7 +47,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
           <span>v</span>
         )}
         <span className="away">{away.name}</span>
-        {away.logo && <img src={away.logo} alt={`${away.name} Logo`} />}
+        <img src={away.logo || DEFAULT_TEAM_LOGO} alt={`${away.name} Logo`} />
       </div>
       <div className={!show ? 'links' : 'links active'}>
         <button type="button" onClick={loadLinks} className="reload" disabled={loadingLinks}>
