@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Match } from 'components';
 import { useMatches } from 'hooks/useMatches';
-import LastUpdated from './LastUpdated';
 import './Matches.css';
 
 interface MatchesProps {
@@ -10,7 +9,7 @@ interface MatchesProps {
 }
 
 const Matches = ({ dark, displayError }: MatchesProps) => {
-  const { leagues, loadedLinks, cachedAt } = useMatches(displayError);
+  const { leagues, loadedLinks } = useMatches(displayError);
   const [toast, setToast] = useState<{ message: string } | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
   const showLinksError = useCallback((message: string) => setToast({ message }), []);
@@ -49,7 +48,6 @@ const Matches = ({ dark, displayError }: MatchesProps) => {
       ) : (
         <p>No matches available</p>
       )}
-      {cachedAt && <LastUpdated timestamp={cachedAt} />}
       <div className={`linksToast${toastVisible ? ' visible' : ''}`} role="status" aria-live="polite" aria-atomic="true">
         {toast?.message}
       </div>

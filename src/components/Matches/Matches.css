@@ -33,11 +33,6 @@
   box-shadow: none;
 }
 
-.lastUpdated {
-  margin: 10px;
-  font-size: 0.8rem;
-}
-
 .leagueContainer {
   display: flex;
   flex-direction: column;

@@ -4,47 +4,63 @@ import { LEAGUE_IDS } from "constants/leagues";
 import { formatDate } from "utils/date";
 import { fetchMatches, fetchMatchesFallback } from "services/matchesService";
 
+const REFRESH_INTERVAL_MS = 60_000;
+
+const filterLeagues = (leagues: LeagueData[]) =>
+    leagues.filter((league) => LEAGUE_IDS.includes(league.primaryId));
+
 export const useMatches = (displayError: () => void) => {
     const [leagues, setLeagues] = useState<LeagueData[]>([]);
     const [loadedLinks, setLoadedLinks] = useState(false);
-    const [cachedAt, setCachedAt] = useState<string | null>(null);
 
     useEffect(() => {
-        const date = formatDate(new Date());
-        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        let cancelled = false;
+        let loaded = false;
 
-        (async () => {
+        const load = async () => {
+            const date = formatDate(new Date());
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
             try {
                 const json = await fetchMatches(date, timezone);
-                setCachedAt(json.cache.cachedAt);
-                setLeagues(
-                    json.leagues.filter((league: LeagueData) =>
-                        LEAGUE_IDS.includes(league.primaryId)
-                    )
-                );
+                if (cancelled) return;
+                setLeagues(filterLeagues(json.leagues));
                 setLoadedLinks(true);
+                loaded = true;
             } catch (e) {
                 console.error(e);
+                if (loaded || cancelled) return;
                 console.error(
                     'Error fetching matches, falling back to most recent matches data.'
                 );
                 try {
                     const fallbackJson = await fetchMatchesFallback(date, timezone);
-                    setCachedAt(fallbackJson.cache.cachedAt);
-                    setLeagues(
-                        fallbackJson.leagues.filter((league: LeagueData) =>
-                            LEAGUE_IDS.includes(league.primaryId)
-                        )
-                    );
+                    if (cancelled) return;
+                    setLeagues(filterLeagues(fallbackJson.leagues));
                     setLoadedLinks(true);
+                    loaded = true;
                 } catch (e) {
                     console.error(e);
                     console.error('Error fetching fallback matches data.');
-                    displayError();
+                    if (!cancelled) displayError();
                 }
             }
-        })();
+        };
+
+        load();
+        const interval = window.setInterval(() => {
+            if (!document.hidden) load();
+        }, REFRESH_INTERVAL_MS);
+        const onVisible = () => {
+            if (!document.hidden) load();
+        };
+        document.addEventListener('visibilitychange', onVisible);
+
+        return () => {
+            cancelled = true;
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', onVisible);
+        };
     }, [displayError]);
 
-    return { leagues, loadedLinks, cachedAt };
+    return { leagues, loadedLinks };
 };
