@@ -2,17 +2,33 @@ import { useEffect, useState } from 'react';
 import { Links } from 'components';
 import reloadIcon from 'assets/reloadIcon.png';
 import { useLinks } from 'hooks/useLinks';
-import { MatchData } from 'types';
+import { MatchData, TeamData } from 'types';
 import './Match.css';
 
 const DEFAULT_TEAM_LOGO = 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
 
+const TeamLogo = ({ team, dark }: { team: TeamData; dark: boolean }) => {
+  const logo = team.logo || DEFAULT_TEAM_LOGO;
+  return (
+    <img
+      src={dark ? logo.replace('/500/', '/500-dark/') : logo}
+      alt={`${team.name} Logo`}
+      onError={(e) => {
+        if (e.currentTarget.src !== logo) {
+          e.currentTarget.src = logo;
+        }
+      }}
+    />
+  );
+};
+
 interface MatchProps {
   match: MatchData;
+  dark: boolean;
   onLinksError: (message: string) => void;
 }
 
-const Match = ({ match, onLinksError }: MatchProps) => {
+const Match = ({ match, dark, onLinksError }: MatchProps) => {
   const [show, setShow] = useState(false);
   const { links, loadingLinks, linksError, loadLinks } = useLinks(match);
 
@@ -35,7 +51,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
         onClick={() => showLinks()}
         className={!show ? 'match' : 'match active'}
       >
-        <img src={home.logo || DEFAULT_TEAM_LOGO} alt={`${home.name} Logo`} />
+        <TeamLogo team={home} dark={dark} />
         <span className="home">{home.name}</span>
         {match.status.started ? (
           <span className="score">
@@ -47,7 +63,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
           <span>v</span>
         )}
         <span className="away">{away.name}</span>
-        <img src={away.logo || DEFAULT_TEAM_LOGO} alt={`${away.name} Logo`} />
+        <TeamLogo team={away} dark={dark} />
       </div>
       <div className={!show ? 'links' : 'links active'}>
         <button type="button" onClick={loadLinks} className="reload" disabled={loadingLinks}>

@@ -39,7 +39,7 @@ const Matches = ({ dark, displayError }: MatchesProps) => {
               <h2>{league.name}</h2>
             </div>
             {league.matches.map((match) => (
-              <Match match={match} onLinksError={showLinksError} key={match.id} />
+              <Match match={match} dark={dark} onLinksError={showLinksError} key={match.id} />
             ))}
           </div>
         ))
