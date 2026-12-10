@@ -56,6 +56,14 @@ export const getPlayer = (url: URL, redditId: string | null): Player | null => {
         return { type: 'video', src: `https://c-cdn.streamin.top/uploads/${path[1]}.mp4` };
     }
 
+    if ((host === 'streamff.pro' || host === 'streamff.com') && path[0] === 'v' && ID.test(path[1] ?? '')) {
+        return { type: 'video', src: `https://cdn.hostedhost.top/${path[1]}.mp4` };
+    }
+
+    if (host === 'streamable.com' && path.length === 1 && ID.test(path[0])) {
+        return { type: 'video', src: `https://api-f.streamable.com/api/v1/videos/${path[0]}/mp4` };
+    }
+
     if (host === 'streama.in' || host === 'streamain.com') {
         const id = path[path.indexOf('watch') - 1];
         if (path.includes('watch') && id && ID.test(id)) {
