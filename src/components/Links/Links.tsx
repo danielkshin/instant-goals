@@ -1,5 +1,4 @@
 import { LinkData } from 'types';
-import commentIcon from 'assets/commentIcon.png';
 import { highlightPath } from 'utils/highlight';
 import './Links.css';
 
@@ -19,15 +18,6 @@ const Links = (props: LinksProps) => {
           className="link"
         >
           {link.title}
-        </a>
-        <a
-          href={'https://www.reddit.com' + link.permalink}
-          target="_blank"
-          rel="noreferrer"
-          className="comments"
-          key={link.permalink}
-        >
-          <img src={commentIcon} alt="Comments" width={20} height={20} />
         </a>
       </div>
     ));

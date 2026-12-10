@@ -19,8 +19,34 @@
   background-color: var(--match);
 }
 
+.highlightContainer .link,
+.highlightContainer .comments {
+  padding: 15px;
+  background-color: var(--match);
+}
+
+.highlightContainer .link:hover,
+.highlightContainer .comments:hover {
+  background-color: var(--hover);
+}
+
 @media (max-width: 900px) {
   .highlightContainer {
     width: 90vw;
+  }
+}
+
+@media (max-width: 450px) {
+  .highlightContainer .linkRow {
+    gap: 5px;
+  }
+
+  .highlightContainer .comments {
+    padding: 15px;
+  }
+
+  .highlightContainer .comments img {
+    width: 20px;
+    height: 20px;
   }
 }
