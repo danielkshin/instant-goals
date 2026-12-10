@@ -1,8 +1,13 @@
 header {
+  margin: 20px;
+}
+
+header a {
   display: flex;
   align-items: center;
   gap: 15px;
-  margin: 20px;
+  color: inherit;
+  text-decoration: none;
 }
 
 header img {
