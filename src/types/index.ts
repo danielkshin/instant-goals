@@ -23,6 +23,7 @@ export interface LinkData {
     url: string;
     permalink: string;
     created: number;
+    ratio?: number;
 }
 
 export interface LeagueData {

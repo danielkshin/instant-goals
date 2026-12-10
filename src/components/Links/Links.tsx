@@ -1,5 +1,6 @@
 import { LinkData } from 'types';
 import commentIcon from 'assets/commentIcon.png';
+import { highlightPath } from 'utils/highlight';
 import './Links.css';
 
 interface LinksProps {
@@ -12,7 +13,7 @@ const Links = (props: LinksProps) => {
     return links.map((link) => (
       <div className="linkRow" key={link.url}>
         <a
-          href={link.url}
+          href={highlightPath(link)}
           target="_blank"
           rel="noreferrer"
           className="link"

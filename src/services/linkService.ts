@@ -1,6 +1,7 @@
 import type { LinkData, MatchData } from '../types/index.ts';
 import { filterLinks, isHighlight, sortLinks } from '../utils/links.ts';
 import { removeAccents, teamSearchQuery } from '../utils/string.ts';
+import { toLink } from '../utils/highlight.ts';
 
 export const mergeLinks = (previous: LinkData[], incoming: LinkData[]) =>
     sortLinks([...new Map([...previous, ...incoming].map(link => [link.url, link])).values()]);
@@ -36,7 +37,7 @@ export async function loadMatchLinks(match: MatchData, fetcher = fetch) {
             }
             if (filterLinks(post, match) && (!request.filterTeam
                 || teamNames.some(name => removeAccents(post.title.toLowerCase()).includes(name)))) {
-                found.push({ title: post.title, url: post.url, permalink: post.permalink, created: post.created });
+                found.push(toLink(post));
             }
         }
         return found;
@@ -70,7 +71,7 @@ export async function searchLinks(query: string, fetcher = fetch): Promise<LinkD
             .filter((post: LinkData | undefined): post is LinkData => !!post && typeof post.title === 'string'
                 && typeof post.url === 'string' && typeof post.permalink === 'string' && isHighlight(post)
                 && (!filterWords || words.every(word => removeAccents(post.title.toLowerCase()).includes(word))))
-            .map(({ title, url, permalink, created }: LinkData) => ({ title, url, permalink, created }));
+            .map(toLink);
     };
 
     const results = await Promise.allSettled([

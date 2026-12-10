@@ -1,0 +1,26 @@
+.highlightContainer {
+  display: flex;
+  flex-direction: column;
+  width: 50vw;
+  margin: 20px;
+  gap: 15px;
+}
+
+.highlightContainer h2 {
+  margin: 0;
+  text-align: left;
+}
+
+.highlightPlayer {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--match);
+}
+
+@media (max-width: 900px) {
+  .highlightContainer {
+    width: 90vw;
+  }
+}

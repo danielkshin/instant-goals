@@ -5,3 +5,4 @@ export { default as Match } from 'components/Match/Match';
 export { default as Header } from 'components/Header/Header';
 export { default as ThemeButton } from 'components/ThemeButton/ThemeButton';
 export { default as Links } from 'components/Links/Links';
+export { default as Highlight } from 'components/Highlight/Highlight';

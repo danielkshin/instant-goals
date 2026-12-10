@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import useLocalStorage from 'use-local-storage';
 import 'App.css';
-import { Header, ThemeButton, Matches, Error, Footer } from 'components';
+import { Header, ThemeButton, Matches, Error, Footer, Highlight } from 'components';
+
+const isHighlightPage = window.location.pathname.replace(/\/+$/, '') === '/highlight';
 
 const App = () => {
   const [error, setError] = useState(false);
@@ -28,7 +30,13 @@ const App = () => {
     <div className="App" data-theme={dark ? 'dark' : 'light'}>
       <Header />
       <ThemeButton dark={dark} changeTheme={changeTheme} />
-      {error ? <Error /> : <Matches displayError={displayError} />}
+      {isHighlightPage ? (
+        <Highlight />
+      ) : error ? (
+        <Error />
+      ) : (
+        <Matches displayError={displayError} />
+      )}
       <Footer />
     </div>
   );
