@@ -110,7 +110,8 @@ export const getPlayer = (url: URL, redditId: string | null): Player | null => {
     if (host === 'streama.in' || host === 'streamain.com') {
         const id = path[path.indexOf('watch') - 1];
         if (path.includes('watch') && id && ID.test(id)) {
-            return { type: 'iframe', src: `https://streamain.com/embed/${id}` };
+            // return { type: 'iframe', src: `https://streamain.com/embed/${id}` };
+            return { type: 'video', src: `/.netlify/functions/streamain?id=${id}` };
         }
     }
 
