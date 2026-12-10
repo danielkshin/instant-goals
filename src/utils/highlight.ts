@@ -65,7 +65,7 @@ export const highlightPath = (link: LinkData): string => {
     if (link.ratio && Math.abs(link.ratio / (16 / 9) - 1) > 0.01) {
         query.push(['a', String(link.ratio)]);
     }
-    query.push(['t', link.title]);
+    query.push(['t', link.title.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')]);
     return `/highlight?${query.map(([key, value]) => `${key}=${encodeValue(value)}`).join('&')}`;
 };
 
