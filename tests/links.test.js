@@ -99,3 +99,22 @@ test('only goal, great goal and match clip flairs are kept', async () => {
   assert.deepEqual([...new Set(result.links.map(link => link.title))],
     ['Home goal 0', 'Home goal 1', 'Home goal 2']);
 });
+
+test('matches from before today search the past week; today\'s search the past day', async () => {
+  const ranges = [];
+  const fetcher = async (url) => { ranges.push(new URL(url, 'http://x').searchParams.get('range')); return listing(); };
+  const today = new Date();
+  today.setHours(0, 0, 1, 0);
+  const yesterday = new Date(today.getTime() - 2000);
+  for (const kickoff of [today, yesterday]) {
+    await loadMatchLinks({ ...match, status: { ...match.status, finished: true, utcTime: kickoff.toISOString() } }, fetcher);
+  }
+  assert.deepEqual(ranges, ['day', 'day', 'week', 'week']);
+});
+
+test('only posts from kickoff to a day after it are kept', async () => {
+  const kickoff = Date.parse(match.status.utcTime) / 1000;
+  const posts = [post('before', kickoff - 60), post('during', kickoff + 3600), post('next day', kickoff + 25 * 3600)];
+  const result = await loadMatchLinks(match, async () => listing(...posts));
+  assert.deepEqual(result.links.map((link) => link.title), ['Home goal during']);
+});

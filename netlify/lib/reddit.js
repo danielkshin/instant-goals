@@ -75,9 +75,11 @@ function createHandler(buildPath, { client = createRedditClient(), logger = cons
 }
 
 export const createSearchHandler = (options) => createHandler((event) => {
-  const query = event.queryStringParameters?.query;
+  const { query, range } = event.queryStringParameters ?? {};
   if (typeof query !== 'string' || !query.trim()) return null;
-  const params = new URLSearchParams({ q: query, sort: 'new', t: 'day', restrict_sr: 'on' });
+  // Past days need a week: a day only reaches back 24 hours from now.
+  const t = range === 'week' ? 'week' : 'day';
+  const params = new URLSearchParams({ q: query, sort: 'new', t, restrict_sr: 'on', limit: '100' });
   return `/r/soccer/search?${params}`;
 }, options);
 

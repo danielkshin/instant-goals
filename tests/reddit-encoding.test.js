@@ -16,9 +16,10 @@ for (const name of ['Brighton & Hove Albion', 'São Paulo', 'A+B #1 &sort=top 10
       assert.equal(url.origin, 'https://oauth.reddit.com');
       assert.equal(url.pathname, '/r/soccer/search');
       assert.equal(url.hash, '');
-      assert.deepEqual([...url.searchParams.keys()], ['q', 'sort', 't', 'restrict_sr']);
+      assert.deepEqual([...url.searchParams.keys()], ['q', 'sort', 't', 'restrict_sr', 'limit']);
+      assert.equal(url.searchParams.get('limit'), '100');
       assert.equal(url.searchParams.get('sort'), 'new');
-      assert.equal(url.searchParams.get('t'), 'day');
+      assert.equal(url.searchParams.get('t'), 'week');
       assert.equal(url.searchParams.get('restrict_sr'), 'on');
       upstreamQueries.push(url.searchParams.get('q'));
       return Response.json({ data: { children: [] } });
@@ -32,7 +33,7 @@ for (const name of ['Brighton & Hove Albion', 'São Paulo', 'A+B #1 &sort=top 10
     const result = await loadMatchLinks(match, async (input) => {
       const url = new URL(input, 'http://localhost');
       assert.equal(url.hash, '');
-      assert.deepEqual([...url.searchParams.keys()], ['query']);
+      assert.deepEqual([...url.searchParams.keys()], ['query', 'range']);
       frontendQueries.push(url.searchParams.get('query'));
       const response = await handler({ queryStringParameters: Object.fromEntries(url.searchParams) });
       return new Response(response.body, { status: response.statusCode });

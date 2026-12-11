@@ -95,3 +95,12 @@ test('a token without expires_in is not cached', async () => {
   await client.get('/r/soccer/new.json');
   assert.equal(calls.token, 2);
 });
+
+test('search covers a day unless a week is asked for', async () => {
+  const { client, calls } = fixture();
+  const handler = createSearchHandler({ client });
+  for (const range of [undefined, 'week', 'year']) {
+    await handler({ queryStringParameters: { query: '"Arsenal"', ...(range && { range }) } });
+  }
+  assert.deepEqual(calls.api.map(({ url }) => new URL(url).searchParams.get('t')), ['day', 'week', 'day']);
+});

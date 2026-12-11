@@ -16,9 +16,12 @@ export async function loadMatchLinks(match: MatchData, fetcher = fetch) {
         requests.push({ url: '/.netlify/functions/redditNew', filterTeam: true });
     }
     if (status.started || status.finished) {
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+        const range = Date.parse(status.utcTime) < startOfToday.getTime() ? 'week' : 'day';
         for (const team of [home, away]) {
             const query = teamSearchQuery(team.name, team.shortName, team.longName);
-            const params = new URLSearchParams({ query });
+            const params = new URLSearchParams({ query, range });
             requests.push({ url: `/.netlify/functions/reddit?${params}`, filterTeam: false });
         }
     }

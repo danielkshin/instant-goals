@@ -1,10 +1,15 @@
 import type { LinkData, MatchData } from "types";
 
+const MAX_POST_DELAY_MS = 24 * 60 * 60 * 1000;
+
 export const filterLinks = (data: LinkData, match: MatchData): boolean => {
+    const kickoff = Date.parse(match.status.utcTime);
+    const posted = data.created * 1000;
     return (
         isHighlight(data) &&
-        // posted during or after the game
-        data.created * 1000 > Date.parse(match.status.utcTime)
+        // posted during the game or within a day after kickoff
+        posted > kickoff &&
+        posted < kickoff + MAX_POST_DELAY_MS
     );
 };
 
