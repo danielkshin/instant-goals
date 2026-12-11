@@ -1,4 +1,6 @@
 export const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
+const FINAL_CDN_MAX_AGE_S = 7 * 24 * 60 * 60;
+const FINAL_BROWSER_MAX_AGE_S = 24 * 60 * 60;
 
 const isObject = (value) => value !== null && typeof value === 'object';
 const isTeam = (team) => isObject(team) && Number.isFinite(team.id)
@@ -13,7 +15,23 @@ export function isMatchesResponse(data) {
       isObject(match) && Number.isFinite(match.id) && isTeam(match.home) && isTeam(match.away)
       && isObject(match.status) && typeof match.status.utcTime === 'string'
       && Number.isFinite(Date.parse(match.status.utcTime))
-      && typeof match.status.started === 'boolean' && typeof match.status.finished === 'boolean'));
+      && typeof match.status.started === 'boolean' && typeof match.status.finished === 'boolean'
+      && (match.status.ended === undefined || typeof match.status.ended === 'boolean')));
+}
+
+function todayIn(timezone, time) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(time);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  return `${part('year')}${part('month')}${part('day')}`;
+}
+
+// A past day whose matches have all ended will not change, so it can be cached.
+export function isFinalDay(data, { date, timezone }, time) {
+  const matches = data.leagues.flatMap((league) => league.matches);
+  return matches.length > 0 && matches.every((match) => match.status.ended === true)
+    && date < todayIn(timezone, time);
 }
 
 function parseQuery(event) {
@@ -30,10 +48,16 @@ function parseQuery(event) {
   return { date, timezone, key: `${date}/${encodeURIComponent(timezone)}` };
 }
 
-function respond(statusCode, body) {
+const NO_STORE = { 'Cache-Control': 'no-store' };
+const FINAL_DAY_CACHE = {
+  'Cache-Control': `public, max-age=${FINAL_BROWSER_MAX_AGE_S}`,
+  'Netlify-CDN-Cache-Control': `public, s-maxage=${FINAL_CDN_MAX_AGE_S}, durable`,
+};
+
+function respond(statusCode, body, cacheHeaders = NO_STORE) {
   return {
     statusCode,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    headers: { 'Content-Type': 'application/json', ...cacheHeaders },
     body: JSON.stringify(body),
   };
 }
@@ -64,7 +88,8 @@ export function createMatchesHandler({ fetchMatches, openStore, now = Date.now, 
     } catch (error) {
       logger.error('Unable to cache matches', error);
     }
-    return respond(200, { ...data, cache: { cachedAt, isFallback: false } });
+    const cacheHeaders = isFinalDay(data, query, now()) ? FINAL_DAY_CACHE : NO_STORE;
+    return respond(200, { ...data, cache: { cachedAt, isFallback: false } }, cacheHeaders);
   };
 }
 

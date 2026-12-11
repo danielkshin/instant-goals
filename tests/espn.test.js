@@ -18,10 +18,10 @@ test('events convert to the match shape', () => {
     id: 10,
     home: { id: 1, name: 'Chelsea', shortName: 'Chelsea', logo: 'https://a.espncdn.com/1.png', score: 2 },
     away: { id: 2, name: 'Crystal Palace', shortName: 'C Palace', logo: 'https://a.espncdn.com/2.png', score: 1 },
-    status: { utcTime: '2026-12-02T19:30:00.000Z', started: true, finished: false },
+    status: { utcTime: '2026-12-02T19:30:00.000Z', started: true, finished: false, ended: false },
   });
   const scheduled = toMatch(event(11, '2026-12-02T19:30Z', 'STATUS_SCHEDULED', 'pre', ['0', '0']));
-  assert.deepEqual(scheduled.status, { utcTime: '2026-12-02T19:30:00.000Z', started: false, finished: false });
+  assert.deepEqual(scheduled.status, { utcTime: '2026-12-02T19:30:00.000Z', started: false, finished: false, ended: false });
   assert.equal(scheduled.home.score, undefined);
   assert.deepEqual(toMatch(event(12, '2026-12-02T19:30Z', 'STATUS_FINAL_PEN', 'post')).status.finished, true);
   const suspended = toMatch(event(15, '2026-12-02T19:30Z', 'STATUS_SUSPENDED', 'post', ['1', '0']));
@@ -30,7 +30,9 @@ test('events convert to the match shape', () => {
     const match = toMatch(event(13, '2026-12-02T19:30Z', name, 'post'));
     assert.equal(match.status.started, false);
     assert.equal(match.status.finished, false);
+    assert.equal(match.status.ended, true);
   }
+  assert.equal(suspended.status.ended, true);
   assert.equal(toMatch({ id: '14', date: '2026-12-02T19:30Z', competitions: [{ competitors: [] }] }), null);
 });
 

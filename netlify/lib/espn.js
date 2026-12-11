@@ -29,6 +29,7 @@ export function toMatch(event) {
       utcTime: new Date(event.date).toISOString(),
       started,
       finished,
+      ended: state === 'post',
     },
   };
 }

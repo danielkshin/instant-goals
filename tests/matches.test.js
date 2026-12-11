@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMatchesHandler, createFallbackHandler, MAX_CACHE_AGE_MS } from '../netlify/lib/matches.js';
+import { createMatchesHandler, createFallbackHandler, isFinalDay, MAX_CACHE_AGE_MS } from '../netlify/lib/matches.js';
 
 const time = Date.parse('2026-10-28T20:00:00Z');
 const event = { queryStringParameters: { date: '20261028', timezone: 'America/Los_Angeles' } };
@@ -130,4 +130,39 @@ test('an empty valid schedule is accepted', async () => {
   const { deps } = fixture();
   deps.fetchMatches = async () => ({ ok: true, json: async () => ({ leagues: [] }) });
   assert.equal((await createMatchesHandler(deps)(event)).statusCode, 200);
+});
+
+const withStatuses = (...ended) => ({ leagues: [{ ...data.leagues[0], matches: ended.map((value, i) => ({
+  ...data.leagues[0].matches[0], id: i, status: { ...data.leagues[0].matches[0].status, ended: value },
+})) }] });
+
+test('a past day with every match ended is cached on the CDN and in the browser', async () => {
+  const { deps } = fixture();
+  deps.fetchMatches = async () => ({ ok: true, json: async () => withStatuses(true, true) });
+  deps.now = () => Date.parse('2026-10-29T20:00:00Z');
+  const { headers } = await createMatchesHandler(deps)(event);
+  assert.equal(headers['Cache-Control'], 'public, max-age=86400');
+  assert.equal(headers['Netlify-CDN-Cache-Control'], 'public, s-maxage=604800, durable');
+});
+
+test('today, unfinished days, and empty days are not cached', async () => {
+  const { deps } = fixture();
+  const later = () => Date.parse('2026-10-29T20:00:00Z');
+  for (const [payload, now] of [
+    [withStatuses(true, true), deps.now],
+    [withStatuses(true, false), later],
+    [withStatuses(true, undefined), later],
+    [{ leagues: [] }, later],
+  ]) {
+    const { headers } = await createMatchesHandler({ ...deps, now, fetchMatches: async () => ({ ok: true, json: async () => payload }) })(event);
+    assert.equal(headers['Cache-Control'], 'no-store');
+    assert.equal(headers['Netlify-CDN-Cache-Control'], undefined);
+  }
+});
+
+test('a day is only past once it has ended in the requested time zone', () => {
+  const ended = withStatuses(true);
+  const time = Date.parse('2026-10-29T03:00:00Z');
+  assert.equal(isFinalDay(ended, { date: '20261028', timezone: 'UTC' }, time), true);
+  assert.equal(isFinalDay(ended, { date: '20261028', timezone: 'America/Los_Angeles' }, time), false);
 });

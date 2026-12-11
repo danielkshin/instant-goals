@@ -15,6 +15,7 @@ export interface MatchData {
         utcTime: string;
         started: boolean;
         finished: boolean;
+        ended?: boolean;
     };
 }
 
