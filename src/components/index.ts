@@ -6,3 +6,4 @@ export { default as Header } from 'components/Header/Header';
 export { default as ThemeButton } from 'components/ThemeButton/ThemeButton';
 export { default as Links } from 'components/Links/Links';
 export { default as Highlight } from 'components/Highlight/Highlight';
+export { default as DateNav } from 'components/DateNav/DateNav';

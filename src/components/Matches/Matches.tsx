@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Match } from 'components';
+import { DateNav, Error, Match } from 'components';
 import { useMatches } from 'hooks/useMatches';
 import './Matches.css';
 
-interface MatchesProps {
-  displayError: () => void;
-}
-
-const Matches = ({ displayError }: MatchesProps) => {
-  const { leagues, loadedLinks } = useMatches(displayError);
+const Matches = () => {
+  const [dayOffset, setDayOffset] = useState(0);
+  const { leagues, loadedLinks, error } = useMatches(dayOffset);
   const [toast, setToast] = useState<{ message: string } | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
   const showLinksError = useCallback((message: string) => setToast({ message }), []);
@@ -25,8 +22,11 @@ const Matches = ({ displayError }: MatchesProps) => {
   }, [toast]);
 
   return (
-    <div>
-      {leagues.length > 0 ? (
+    <div className="matches">
+      <DateNav offset={dayOffset} setOffset={setDayOffset} />
+      {error ? (
+        <Error key={dayOffset} />
+      ) : leagues.length > 0 ? (
         leagues.map((league) => (
           <div className="leagueContainer" key={league.primaryId + league.name}>
             <div className="league">

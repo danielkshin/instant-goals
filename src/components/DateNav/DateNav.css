@@ -1,0 +1,50 @@
+.dateNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 50vw;
+  margin: 0px 20px;
+  gap: 15px;
+}
+
+.dateNav h2 {
+  margin: 0px;
+  font-size: 1.25rem;
+}
+
+.dateArrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0px;
+  border: 0;
+  border-radius: 5px;
+  background-color: transparent;
+  color: inherit;
+  font-size: 22px;
+  transition-duration: 0.5s;
+}
+
+.dateArrow:hover:not(:disabled) {
+  background-color: var(--hover);
+  cursor: pointer;
+}
+
+.dateArrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .dateNav {
+    width: 90vw;
+  }
+
+  .dateArrow {
+    width: 35px;
+    height: 35px;
+    font-size: 18px;
+  }
+}

@@ -1,18 +1,12 @@
-import { useCallback, useState } from 'react';
 import { flushSync } from 'react-dom';
 import useLocalStorage from 'use-local-storage';
 import 'App.css';
-import { Header, ThemeButton, Matches, Error, Footer, Highlight } from 'components';
+import { Header, ThemeButton, Matches, Footer, Highlight } from 'components';
 
 const isHighlightPage = window.location.pathname.replace(/\/+$/, '') === '/highlight';
 
 const App = () => {
-  const [error, setError] = useState(false);
   const [dark, setDark] = useLocalStorage('dark', false);
-
-  const displayError = useCallback(() => {
-    setError(true);
-  }, []);
 
   const changeTheme = () => {
     if (!('startViewTransition' in document)) {
@@ -32,10 +26,8 @@ const App = () => {
       <ThemeButton dark={dark} changeTheme={changeTheme} />
       {isHighlightPage ? (
         <Highlight />
-      ) : error ? (
-        <Error />
       ) : (
-        <Matches displayError={displayError} />
+        <Matches />
       )}
       <Footer />
     </div>

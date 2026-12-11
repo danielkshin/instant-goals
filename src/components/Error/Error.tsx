@@ -30,7 +30,7 @@ const Error = () => {
     <div className="errorContainer">
       <div className="errorMessage">
         <h2>Matches unavailable</h2>
-        <p>The list of matches for today could not be loaded.</p>
+        <p>The list of matches could not be loaded.</p>
       </div>
       <form className="search" onSubmit={search}>
         <input

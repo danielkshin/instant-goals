@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { LeagueData } from "types";
 import { LEAGUE_IDS } from "constants/leagues";
-import { formatDate } from "utils/date";
+import { addDays, formatDate } from "utils/date";
 import { fetchMatches, fetchMatchesFallback } from "services/matchesService";
 
 const REFRESH_INTERVAL_MS = 60_000;
@@ -9,22 +9,27 @@ const REFRESH_INTERVAL_MS = 60_000;
 const filterLeagues = (leagues: LeagueData[]) =>
     leagues.filter((league) => LEAGUE_IDS.includes(league.primaryId));
 
-export const useMatches = (displayError: () => void) => {
+export const useMatches = (dayOffset = 0) => {
     const [leagues, setLeagues] = useState<LeagueData[]>([]);
     const [loadedLinks, setLoadedLinks] = useState(false);
+    const [error, setError] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
         let loaded = false;
+        setLeagues([]);
+        setLoadedLinks(false);
+        setError(false);
 
         const load = async () => {
-            const date = formatDate(new Date());
+            const date = formatDate(addDays(new Date(), dayOffset));
             const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
             try {
                 const json = await fetchMatches(date, timezone);
                 if (cancelled) return;
                 setLeagues(filterLeagues(json.leagues));
                 setLoadedLinks(true);
+                setError(false);
                 loaded = true;
             } catch (e) {
                 console.error(e);
@@ -37,11 +42,12 @@ export const useMatches = (displayError: () => void) => {
                     if (cancelled) return;
                     setLeagues(filterLeagues(fallbackJson.leagues));
                     setLoadedLinks(true);
+                    setError(false);
                     loaded = true;
                 } catch (e) {
                     console.error(e);
                     console.error('Error fetching fallback matches data.');
-                    if (!cancelled) displayError();
+                    if (!cancelled) setError(true);
                 }
             }
         };
@@ -60,7 +66,7 @@ export const useMatches = (displayError: () => void) => {
             window.clearInterval(interval);
             document.removeEventListener('visibilitychange', onVisible);
         };
-    }, [displayError]);
+    }, [dayOffset]);
 
-    return { leagues, loadedLinks };
+    return { leagues, loadedLinks, error };
 };
