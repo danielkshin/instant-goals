@@ -40,6 +40,11 @@ const Match = ({ match, onLinksError }: MatchProps) => {
   }, [linksError, onLinksError]);
 
   const { home, away } = match;
+  const { started } = match.status;
+  const kickoff = new Date(match.status.utcTime).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 
   const showLinks = (): void => {
     if (!show) {
@@ -51,19 +56,19 @@ const Match = ({ match, onLinksError }: MatchProps) => {
   return (
     <div>
       <div
-        onClick={() => showLinks()}
+        onClick={started ? showLinks : undefined}
         className={!show ? 'match' : 'match active'}
       >
         <TeamLogo team={home} />
         <span className="home">{home.name}</span>
-        {match.status.started ? (
+        {started ? (
           <span className="score">
             <span>{home.score}</span>
             <span>-</span>
             <span>{away.score}</span>
           </span>
         ) : (
-          <span>v</span>
+          <span>{match.status.ended ? 'x' : kickoff}</span>
         )}
         <span className="away">{away.name}</span>
         <TeamLogo team={away} />
