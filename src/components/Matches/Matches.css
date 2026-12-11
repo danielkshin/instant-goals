@@ -68,3 +68,14 @@
     height: 30px;
   }
 }
+
+@media (max-width: 450px) {
+  .league img {
+    width: 25px;
+    height: 25px;
+  }
+
+  .league h2 {
+    font-size: 18px;
+  }
+}

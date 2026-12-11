@@ -27,6 +27,21 @@ header p {
   margin: 0px;
 }
 
+@media (max-width: 450px) {
+  header img {
+    width: 45px;
+    height: 45px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+
+  header p {
+    font-size: 12px;
+  }
+}
+
 [data-theme='dark'] {
   header img {
     filter: brightness(0) invert(1);

@@ -37,16 +37,29 @@
 }
 
 @media (max-width: 450px) {
+  .highlightContainer h2 {
+    font-size: 18px;
+  }
+
+  .highlightContainer .link,
+  .highlightContainer p {
+    font-size: 12px;
+  }
+
+  .highlightContainer .link {
+    padding: 10px;
+  }
+
   .highlightContainer .linkRow {
     gap: 5px;
   }
 
   .highlightContainer .comments {
-    padding: 15px;
+    padding: 10px;
   }
 
   .highlightContainer .comments img {
-    width: 20px;
-    height: 20px;
+    width: 16px;
+    height: 16px;
   }
 }

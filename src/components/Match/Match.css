@@ -97,17 +97,23 @@
   }
 
   .match span {
-    font-size: 13px;
+    font-size: 12px;
   }
 
   .links a,
   .reload,
   .links p {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .reload img {
+    width: 16px;
+    height: 16px;
   }
 }
 
 [data-theme='dark'] {
+
   .link img,
   .reload img {
     filter: invert(1);

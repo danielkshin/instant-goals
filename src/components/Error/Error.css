@@ -64,6 +64,13 @@
   }
 }
 
+@media (max-width: 450px) {
+  .search button img {
+    width: 16px;
+    height: 16px;
+  }
+}
+
 [data-theme='dark'] .search button img {
   filter: invert(1);
 }
