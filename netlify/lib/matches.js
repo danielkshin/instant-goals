@@ -1,4 +1,3 @@
-export const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
 const FINAL_CDN_MAX_AGE_S = 7 * 24 * 60 * 60;
 const FINAL_BROWSER_MAX_AGE_S = 24 * 60 * 60;
 
@@ -45,7 +44,7 @@ function parseQuery(event) {
   } catch {
     return null;
   }
-  return { date, timezone, key: `${date}/${encodeURIComponent(timezone)}` };
+  return { date, timezone };
 }
 
 const NO_STORE = { 'Cache-Control': 'no-store' };
@@ -62,7 +61,7 @@ function respond(statusCode, body, cacheHeaders = NO_STORE) {
   };
 }
 
-export function createMatchesHandler({ fetchMatches, openStore, now = Date.now, logger = console }) {
+export function createMatchesHandler({ fetchMatches, now = Date.now, logger = console }) {
   return async (event) => {
     const query = parseQuery(event);
     if (!query) return respond(400, { error: 'A valid date and time zone are required.' });
@@ -70,10 +69,7 @@ export function createMatchesHandler({ fetchMatches, openStore, now = Date.now, 
     let data;
     try {
       const response = await fetchMatches(query);
-      if (!response.ok) {
-        const rejected = response.headers?.get?.('x-mas-rejected');
-        throw new Error(`Matches upstream returned ${response.status}${rejected ? ` (x-mas-rejected: ${rejected})` : ''}`);
-      }
+      if (!response.ok) throw new Error(`Matches upstream returned ${response.status}`);
       data = await response.json();
       if (!isMatchesResponse(data)) throw new Error('Invalid matches response');
     } catch (error) {
@@ -81,33 +77,7 @@ export function createMatchesHandler({ fetchMatches, openStore, now = Date.now, 
       return respond(502, { error: 'Unable to fetch matches.' });
     }
 
-    const cachedAt = new Date(now()).toISOString();
-    try {
-      const store = openStore(event);
-      await store.setJSON(query.key, { date: query.date, timezone: query.timezone, cachedAt, data });
-    } catch (error) {
-      logger.error('Unable to cache matches', error);
-    }
     const cacheHeaders = isFinalDay(data, query, now()) ? FINAL_DAY_CACHE : NO_STORE;
-    return respond(200, { ...data, cache: { cachedAt, isFallback: false } }, cacheHeaders);
-  };
-}
-
-export function createFallbackHandler({ openStore, now = Date.now, logger = console }) {
-  return async (event) => {
-    const query = parseQuery(event);
-    if (!query) return respond(400, { error: 'A valid date and time zone are required.' });
-    try {
-      const entry = await openStore(event).get(query.key, { type: 'json' });
-      const age = now() - Date.parse(entry?.cachedAt);
-      if (!entry || entry.date !== query.date || entry.timezone !== query.timezone
-        || !Number.isFinite(age) || age < 0 || age > MAX_CACHE_AGE_MS || !isMatchesResponse(entry.data)) {
-        return respond(404, { error: 'No recent cached matches are available.' });
-      }
-      return respond(200, { ...entry.data, cache: { cachedAt: entry.cachedAt, isFallback: true } });
-    } catch (error) {
-      logger.error('Unable to read cached matches', error);
-      return respond(503, { error: 'Cached matches are unavailable.' });
-    }
+    return respond(200, data, cacheHeaders);
   };
 }

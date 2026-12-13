@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LeagueData } from "types";
 import { LEAGUE_IDS } from "constants/leagues";
 import { addDays, formatDate } from "utils/date";
-import { fetchMatches, fetchMatchesFallback } from "services/matchesService";
+import { fetchMatches } from "services/matchesService";
 
 const REFRESH_INTERVAL_MS = 60_000;
 
@@ -58,19 +58,8 @@ export const useMatches = (dayOffset = 0) => {
                 show(json.leagues, key);
             } catch (e) {
                 console.error(e);
-                if (loaded || cancelled) return;
-                console.error(
-                    'Error fetching matches, falling back to most recent matches data.'
-                );
-                try {
-                    const fallbackJson = await fetchMatchesFallback(date, timezone);
-                    if (cancelled) return;
-                    show(fallbackJson.leagues, key);
-                } catch (e) {
-                    console.error(e);
-                    console.error('Error fetching fallback matches data.');
-                    if (!cancelled) setError(true);
-                }
+                // Keep showing the last matches if a refresh fails.
+                if (!loaded && !cancelled) setError(true);
             }
         };
 
