@@ -22,7 +22,7 @@ const Links = (props: LinksProps) => {
       </div>
     ));
   } else {
-    return <p>Links not found</p>;
+    return <p>No highlights found</p>;
   }
 };
 

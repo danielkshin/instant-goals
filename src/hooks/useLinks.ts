@@ -19,12 +19,12 @@ export const useLinks = (match: MatchData) => {
             setLinks(previous => result.failures ? mergeLinks(previous, result.links) : result.links);
             if (result.failures) {
                 setLinksError(result.failures === result.requestCount
-                    ? 'Could not refresh links. Please retry.'
-                    : 'Some links could not be loaded. Please retry.');
+                    ? 'Could not refresh highlights. Please retry.'
+                    : 'Some highlights could not be loaded. Please retry.');
             }
         } catch (error) {
             console.error(error);
-            setLinksError('Could not refresh links. Please retry.');
+            setLinksError('Could not refresh highlights. Please retry.');
         } finally {
             inFlight.current = false;
             setLoadingLinks(false);

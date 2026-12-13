@@ -75,7 +75,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
       </div>
       <div className={!show ? 'links' : 'links active'}>
         <button type="button" onClick={loadLinks} className="reload" disabled={loadingLinks}>
-          {loadingLinks ? 'Loading links...' : 'Reload Links'}
+          {loadingLinks ? 'Loading highlights...' : 'Refresh highlights'}
           {!loadingLinks && <img src={reloadIcon} alt="" width={20} height={20} />}
         </button>
         {(links.length > 0 || !loadingLinks) && (
