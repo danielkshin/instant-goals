@@ -112,9 +112,10 @@ test('matches from before today search the past week; today\'s search the past d
   assert.deepEqual(ranges, ['day', 'day', 'week', 'week']);
 });
 
-test('only posts from kickoff to a day after it are kept', async () => {
+test('only posts from kickoff to four hours after it are kept', async () => {
   const kickoff = Date.parse(match.status.utcTime) / 1000;
-  const posts = [post('before', kickoff - 60), post('during', kickoff + 3600), post('next day', kickoff + 25 * 3600)];
+  const posts = [post('before', kickoff - 60), post('during', kickoff + 3600), post('penalties', kickoff + 3.5 * 3600),
+    post('evening', kickoff + 5 * 3600), post('next day', kickoff + 25 * 3600)];
   const result = await loadMatchLinks(match, async () => listing(...posts));
-  assert.deepEqual(result.links.map((link) => link.title), ['Home goal during']);
+  assert.deepEqual(result.links.map((link) => link.title), ['Home goal during', 'Home goal penalties']);
 });
