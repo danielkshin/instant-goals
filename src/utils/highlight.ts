@@ -21,13 +21,6 @@ export const toLink = (post: LinkData & RedditPost): LinkData => {
 
 const redditIdOf = (permalink: string) => /\/comments\/([a-z0-9]+)\//i.exec(permalink)?.[1];
 
-// Use _ for spaces and leave readable characters like + and [ ] alone.
-const encodeValue = (value: string) =>
-    encodeURIComponent(value)
-        .replace(/_/g, '%5F')
-        .replace(/%20/g, '_')
-        .replace(/%(5B|5D|2C|3A|2F|40|2B)/g, decodeURIComponent);
-
 const HOSTS: Record<string, (id: string) => string> = {
     sl: (id) => `https://streamin.link/v/${id}`,
     ff: (id) => `https://streamff.pro/v/${id}`,
@@ -66,12 +59,11 @@ export const highlightPath = (link: LinkData): string => {
         query.push(['a', String(link.ratio)]);
     }
     query.push(['t', link.title.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')]);
-    return `/highlight?${query.map(([key, value]) => `${key}=${encodeValue(value)}`).join('&')}`;
+    return `/highlight?${new URLSearchParams(query)}`;
 };
 
 export const parseHighlightQuery = (search: string) => {
-    // Swap _ and + back to standard form for URLSearchParams.
-    const query = new URLSearchParams(search.replace(/\+/g, '%2B').replace(/_/g, '+'));
+    const query = new URLSearchParams(search);
     const code = query.get('h') ?? '';
     const id = query.get('i') ?? '';
     let url: URL | null = null;
