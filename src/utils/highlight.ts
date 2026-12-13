@@ -55,8 +55,9 @@ export const highlightPath = (link: LinkData): string => {
     const query: [string, string][] = shorthand ? [['h', shorthand[0]], ['i', shorthand[1]]] : [['u', link.url]];
     const redditId = redditIdOf(link.permalink);
     if (redditId) query.push(['r', redditId]);
-    if (link.ratio && Math.abs(link.ratio / (16 / 9) - 1) > 0.01) {
-        query.push(['a', String(link.ratio)]);
+    const ratio = link.ratio && Math.max(link.ratio, 1);
+    if (ratio && Math.abs(ratio / (16 / 9) - 1) > 0.01) {
+        query.push(['a', String(ratio)]);
     }
     query.push(['t', link.title.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')]);
     return `/highlight?${new URLSearchParams(query)}`;
@@ -76,7 +77,7 @@ export const parseHighlightQuery = (search: string) => {
     const reddit = query.get('r');
     const ratio = Number(query.get('a'));
     return {
-        ratio: ratio >= 0.2 && ratio <= 5 ? ratio : null,
+        ratio: ratio >= 0.2 && ratio <= 5 ? Math.max(ratio, 1) : null,
         title: query.get('t') ?? '',
         redditId: reddit && /^[a-z0-9]+$/i.test(reddit) ? reddit : null,
         url,
