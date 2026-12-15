@@ -41,7 +41,7 @@ const shorthandOf = (value: string): [string, string] | null => {
     const shorthand = (code: string, id: string | undefined): [string, string] | null => (id && ID.test(id) ? [code, id] : null);
 
     if ((host === 'streamin.link' || host === 'streamin.me') && path[0] === 'v') return shorthand('sl', path[1]);
-    if ((host === 'streamff.pro' || host === 'streamff.com') && path[0] === 'v') return shorthand('ff', path[1]);
+    if ((host === 'streamff.pro' || host === 'streamff.com' || host === 'streamff.link') && path[0] === 'v') return shorthand('ff', path[1]);
     if (host === 'streamable.com' && path.length === 1) return shorthand('st', path[0]);
     if ((host === 'streama.in' || host === 'streamain.com') && path.includes('watch')) return shorthand('sa', path[path.indexOf('watch') - 1]);
     if (host === 'v.redd.it' && path.length === 1) return shorthand('rd', path[0]);
@@ -89,11 +89,11 @@ export const getPlayer = (url: URL, redditId: string | null): Player | null => {
     const path = url.pathname.split('/').filter(Boolean);
 
     if ((host === 'streamin.link' || host === 'streamin.me') && path[0] === 'v' && ID.test(path[1] ?? '')) {
-        return { type: 'video', src: `https://c-cdn.streamin.top/uploads/${path[1]}.mp4` };
+        return { type: 'video', src: `/.netlify/functions/video?h=sl&id=${path[1]}` };
     }
 
-    if ((host === 'streamff.pro' || host === 'streamff.com') && path[0] === 'v' && ID.test(path[1] ?? '')) {
-        return { type: 'video', src: `https://cdn.hostedhost.top/${path[1]}.mp4` };
+    if ((host === 'streamff.pro' || host === 'streamff.com' || host === 'streamff.link') && path[0] === 'v' && ID.test(path[1] ?? '')) {
+        return { type: 'video', src: `/.netlify/functions/video?h=ff&id=${path[1]}` };
     }
 
     if (host === 'streamable.com' && path.length === 1 && ID.test(path[0])) {
@@ -104,7 +104,7 @@ export const getPlayer = (url: URL, redditId: string | null): Player | null => {
         const id = path[path.indexOf('watch') - 1];
         if (path.includes('watch') && id && ID.test(id)) {
             // return { type: 'iframe', src: `https://streamain.com/embed/${id}` };
-            return { type: 'video', src: `/.netlify/functions/streamain?id=${id}` };
+            return { type: 'video', src: `/.netlify/functions/video?h=sa&id=${id}` };
         }
     }
 
