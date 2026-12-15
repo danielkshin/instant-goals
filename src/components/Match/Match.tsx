@@ -5,6 +5,13 @@ import { useLinks } from 'hooks/useLinks';
 import { MatchData, TeamData } from 'types';
 import './Match.css';
 
+const TeamName = ({ team }: { team: TeamData }) => (
+  <>
+    <span className="fullName">{team.name}</span>
+    <span className="shortName">{team.shortName?.trim() || team.name}</span>
+  </>
+);
+
 const DEFAULT_TEAM_LOGO = 'https://a.espncdn.com/i/teamlogos/soccer/500/default-team-logo-500.png';
 
 const TeamLogo = ({ team }: { team: TeamData }) => {
@@ -60,7 +67,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
         className={!show ? 'match' : 'match active'}
       >
         <TeamLogo team={home} />
-        <span className="home">{home.name}</span>
+        <span className="home"><TeamName team={home} /></span>
         {started ? (
           <span className="score">
             <span>{home.score}</span>
@@ -70,7 +77,7 @@ const Match = ({ match, onLinksError }: MatchProps) => {
         ) : (
           <span>{match.status.ended ? 'x' : kickoff}</span>
         )}
-        <span className="away">{away.name}</span>
+        <span className="away"><TeamName team={away} /></span>
         <TeamLogo team={away} />
       </div>
       <div className={!show ? 'links' : 'links active'}>
