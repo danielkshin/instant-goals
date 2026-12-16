@@ -25,7 +25,7 @@ const App = () => {
       <Header />
       <ThemeButton dark={dark} changeTheme={changeTheme} />
       {isHighlightPage ? (
-        <Highlight />
+        <Highlight dark={dark} />
       ) : (
         <Matches />
       )}

@@ -4,21 +4,6 @@ export type Player = { type: 'video' | 'iframe'; src: string };
 
 const ID = /^[\w-]+$/;
 
-type RedditVideo = { width?: unknown; height?: unknown };
-type RedditPost = { secure_media?: { reddit_video?: RedditVideo } | null; media?: { reddit_video?: RedditVideo } | null };
-
-export const videoRatioOf = (post: RedditPost): number | undefined => {
-    const { width, height } = post.secure_media?.reddit_video ?? post.media?.reddit_video ?? {};
-    if (typeof width !== 'number' || typeof height !== 'number' || !(width > 0) || !(height > 0)) return undefined;
-    return Math.round((width / height) * 1000) / 1000;
-};
-
-export const toLink = (post: LinkData & RedditPost): LinkData => {
-    const { title, url, permalink, created } = post;
-    const ratio = videoRatioOf(post);
-    return ratio ? { title, url, permalink, created, ratio } : { title, url, permalink, created };
-};
-
 const redditIdOf = (permalink: string) => /\/comments\/([a-z0-9]+)\//i.exec(permalink)?.[1];
 
 const HOSTS: Record<string, (id: string) => string> = {
@@ -48,17 +33,13 @@ const shorthandOf = (value: string): [string, string] | null => {
     return null;
 };
 
-// Highlight link format is /highlight?h={host code}&i={clip id}&r={reddit id}&a={ratio}&t={title}
+// Highlight link format is /highlight?h={host code}&i={clip id}&r={reddit id}&t={title}
 // Unknown hosts use u={clip url} instead of h and i.
 export const highlightPath = (link: LinkData): string => {
     const shorthand = shorthandOf(link.url);
     const query: [string, string][] = shorthand ? [['h', shorthand[0]], ['i', shorthand[1]]] : [['u', link.url]];
     const redditId = redditIdOf(link.permalink);
     if (redditId) query.push(['r', redditId]);
-    const ratio = link.ratio && Math.max(link.ratio, 1);
-    if (ratio && Math.abs(ratio / (16 / 9) - 1) > 0.01) {
-        query.push(['a', String(ratio)]);
-    }
     query.push(['t', link.title.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')]);
     return `/highlight?${new URLSearchParams(query)}`;
 };
@@ -75,16 +56,14 @@ export const parseHighlightQuery = (search: string) => {
         url = null;
     }
     const reddit = query.get('r');
-    const ratio = Number(query.get('a'));
     return {
-        ratio: ratio >= 0.2 && ratio <= 5 ? Math.max(ratio, 1) : null,
         title: query.get('t') ?? '',
         redditId: reddit && /^[a-z0-9]+$/i.test(reddit) ? reddit : null,
         url,
     };
 };
 
-export const getPlayer = (url: URL, redditId: string | null): Player | null => {
+export const getPlayer = (url: URL, redditId: string | null, dark: boolean): Player | null => {
     const host = url.hostname.replace(/^www\./, '');
     const path = url.pathname.split('/').filter(Boolean);
 
@@ -109,7 +88,7 @@ export const getPlayer = (url: URL, redditId: string | null): Player | null => {
     }
 
     if (host === 'v.redd.it' && redditId) {
-        return { type: 'iframe', src: `https://www.reddit.com/mediaembed/${redditId}` };
+        return { type: 'iframe', src: `https://embed.reddit.com/r/soccer/comments/${redditId}/?embed=true${dark ? '&theme=dark' : ''}` };
     }
 
     return null;
