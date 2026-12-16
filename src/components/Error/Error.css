@@ -22,7 +22,7 @@
   display: flex;
   align-items: center;
   padding: 5px;
-  border-radius: 10px;
+  border-radius: 0.5rem;
   background-color: var(--match);
   transition-duration: 0.5s;
 }
@@ -45,7 +45,7 @@
 .search button {
   display: flex;
   padding: 10px 15px;
-  border-radius: 10px;
+  border-radius: 0.5rem;
   transition-duration: 0.5s;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .errorContainer .links {
-  border-radius: 10px;
+  border-radius: 0.5rem;
 }
 
 @media (max-width: 900px) {

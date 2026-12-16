@@ -4,7 +4,7 @@
   right: 10px;
   width: 40px;
   height: 40px;
-  border-radius: 5px;
+  border-radius: 0.5rem;
   background-color: var(--match);
   transition-duration: 0.5s;
   view-transition-name: theme;
