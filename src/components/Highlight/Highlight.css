@@ -6,11 +6,6 @@
   gap: 15px;
 }
 
-.highlightContainer h2 {
-  margin: 0;
-  text-align: left;
-}
-
 .highlightPlayer {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -19,14 +14,18 @@
   background-color: var(--match);
 }
 
-.highlightContainer .link,
-.highlightContainer .comments {
+.redditCard {
+  width: 100%;
+  border: 0;
+  border-radius: 1rem;
+}
+
+.highlightContainer .link {
   padding: 15px;
   background-color: var(--match);
 }
 
-.highlightContainer .link:hover,
-.highlightContainer .comments:hover {
+.highlightContainer .link:hover {
   background-color: var(--hover);
 }
 
@@ -37,10 +36,6 @@
 }
 
 @media (max-width: 450px) {
-  .highlightContainer h2 {
-    font-size: 18px;
-  }
-
   .highlightContainer .link,
   .highlightContainer p {
     font-size: 12px;
@@ -48,18 +43,5 @@
 
   .highlightContainer .link {
     padding: 10px;
-  }
-
-  .highlightContainer .linkRow {
-    gap: 5px;
-  }
-
-  .highlightContainer .comments {
-    padding: 10px;
-  }
-
-  .highlightContainer .comments img {
-    width: 16px;
-    height: 16px;
   }
 }

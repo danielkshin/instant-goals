@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
-import commentIcon from 'assets/commentIcon.png';
-import { getPlayer, parseHighlightQuery } from 'utils/highlight';
+import { getPlayer, parseHighlightQuery, redditEmbedUrl } from 'utils/highlight';
 import 'components/Links/Links.css';
 import './Highlight.css';
 
 const Highlight = ({ dark }: { dark: boolean }) => {
-  const { title, redditId, url } = parseHighlightQuery(window.location.search);
-  const player = url && getPlayer(url, dark);
-  const isReddit = player?.type === 'iframe' && player.src.startsWith('https://embed.reddit.com/');
-  const [frameHeight, setFrameHeight] = useState<number | null>(null);
+  const { redditId, url } = parseHighlightQuery(window.location.search);
+  const player = url && getPlayer(url);
+  const card = redditId && redditEmbedUrl(redditId, dark, !player);
+  const [cardHeight, setCardHeight] = useState<number | null>(null);
 
   // Reddit's embed reports its height, so fit the frame to it.
   useEffect(() => {
@@ -16,7 +15,7 @@ const Highlight = ({ dark }: { dark: boolean }) => {
       if (event.origin !== 'https://embed.reddit.com') return;
       try {
         const { type, data } = JSON.parse(event.data);
-        if (type === 'resize.embed') setFrameHeight(data);
+        if (type === 'resize.embed') setCardHeight(data);
       } catch {
         // Not a resize message.
       }
@@ -27,40 +26,34 @@ const Highlight = ({ dark }: { dark: boolean }) => {
 
   return (
     <div className="highlightContainer">
-      {!isReddit && <h2>{title || 'Highlight'}</h2>}
+      {card && (
+        <iframe
+          className="redditCard"
+          style={cardHeight ? { height: cardHeight } : undefined}
+          src={card}
+          title="Reddit post"
+          allow="autoplay; fullscreen"
+          scrolling="no"
+          sandbox="allow-scripts allow-same-origin allow-popups"
+        />
+      )}
       {player?.type === 'video' ? (
         <video className="highlightPlayer" src={player.src} controls autoPlay muted playsInline />
       ) : player?.type === 'iframe' ? (
         <iframe
           className="highlightPlayer"
-          style={frameHeight ? { height: frameHeight } : undefined}
           src={player.src}
-          title={title || 'Highlight'}
+          title="Highlight"
           allow="autoplay; fullscreen"
-          scrolling={isReddit ? 'no' : undefined}
           sandbox="allow-scripts allow-same-origin"
         />
       ) : (
-        <p>{url ? 'This highlight can only be watched on its website.' : 'Highlight not found.'}</p>
+        !card && !url && <p>Highlight not found.</p>
       )}
-      {!isReddit && (
-        <div className="linkRow">
-          {url && (
-            <a href={url.href} target="_blank" rel="noreferrer" className="link">
-              Open original clip
-            </a>
-          )}
-          {redditId && (
-            <a
-              href={`https://www.reddit.com/comments/${redditId}`}
-              target="_blank"
-              rel="noreferrer"
-              className="comments"
-            >
-              <img src={commentIcon} alt="Comments" width={20} height={20} />
-            </a>
-          )}
-        </div>
+      {url && (
+        <a href={url.href} target="_blank" rel="noreferrer" className="link">
+          Watch on {url.hostname.replace(/^www\./, '')}
+        </a>
       )}
     </div>
   );
