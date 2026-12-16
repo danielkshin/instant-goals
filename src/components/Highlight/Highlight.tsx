@@ -6,7 +6,7 @@ import './Highlight.css';
 
 const Highlight = ({ dark }: { dark: boolean }) => {
   const { title, redditId, url } = parseHighlightQuery(window.location.search);
-  const player = url && getPlayer(url, redditId, dark);
+  const player = url && getPlayer(url, dark);
   const isReddit = player?.type === 'iframe' && player.src.startsWith('https://embed.reddit.com/');
   const [frameHeight, setFrameHeight] = useState<number | null>(null);
 

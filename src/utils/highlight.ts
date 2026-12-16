@@ -11,7 +11,7 @@ const HOSTS: Record<string, (id: string) => string> = {
     ff: (id) => `https://streamff.pro/v/${id}`,
     st: (id) => `https://streamable.com/${id}`,
     sa: (id) => `https://streama.in/${id}/watch`,
-    rd: (id) => `https://v.redd.it/${id}`,
+    rd: (id) => `https://www.reddit.com/comments/${id}`,
 };
 
 const shorthandOf = (value: string): [string, string] | null => {
@@ -34,11 +34,12 @@ const shorthandOf = (value: string): [string, string] | null => {
 };
 
 // Highlight link format is /highlight?h={host code}&i={clip id}&r={reddit id}&t={title}
-// Unknown hosts use u={clip url} instead of h and i.
+// Unknown hosts use u={clip url} instead of h and i. Reddit clips are just h=rd&i={reddit id}, since the embed shows the rest.
 export const highlightPath = (link: LinkData): string => {
     const shorthand = shorthandOf(link.url);
-    const query: [string, string][] = shorthand ? [['h', shorthand[0]], ['i', shorthand[1]]] : [['u', link.url]];
     const redditId = redditIdOf(link.permalink);
+    if (shorthand?.[0] === 'rd' && redditId) return `/highlight?${new URLSearchParams([['h', 'rd'], ['i', redditId]])}`;
+    const query: [string, string][] = shorthand ? [['h', shorthand[0]], ['i', shorthand[1]]] : [['u', link.url]];
     if (redditId) query.push(['r', redditId]);
     query.push(['t', link.title.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, '')]);
     return `/highlight?${new URLSearchParams(query)}`;
@@ -63,7 +64,7 @@ export const parseHighlightQuery = (search: string) => {
     };
 };
 
-export const getPlayer = (url: URL, redditId: string | null, dark: boolean): Player | null => {
+export const getPlayer = (url: URL, dark: boolean): Player | null => {
     const host = url.hostname.replace(/^www\./, '');
     const path = url.pathname.split('/').filter(Boolean);
 
@@ -87,8 +88,8 @@ export const getPlayer = (url: URL, redditId: string | null, dark: boolean): Pla
         }
     }
 
-    if (host === 'v.redd.it' && redditId) {
-        return { type: 'iframe', src: `https://embed.reddit.com/r/soccer/comments/${redditId}/?embed=true${dark ? '&theme=dark' : ''}` };
+    if (host === 'reddit.com' && path[0] === 'comments' && ID.test(path[1] ?? '')) {
+        return { type: 'iframe', src: `https://embed.reddit.com/r/soccer/comments/${path[1]}/?embed=true${dark ? '&theme=dark' : ''}` };
     }
 
     return null;
